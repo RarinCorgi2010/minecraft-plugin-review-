@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "minecraft-plugin-reviewer findings",
+  "version": "2.0.0",
+  "type": "object",
+  "required": ["version", "scan_id", "plugin_name", "platform", "pipeline", "confirmed", "dismissed", "summary"],
+  "properties": {
+    "version":      { "type": "string", "description": "Schema version" },
+    "scan_id":      { "type": "string", "description": "Unique scan identifier: scan-YYYY-MM-DD-HHmmss" },
+    "scan_date":    { "type": "string", "format": "date-time" },
+    "plugin_name":  { "type": "string" },
+    "plugin_type":  { "type": "string", "enum": ["economy-minigame", "pvp", "admin", "anti-cheat", "utility", "RPG", "other"] },
+    "platform":     { "type": "string", "enum": ["Bukkit", "Spigot", "Paper", "Folia", "unknown"] },
+    "files_reviewed": { "type": "array", "items": { "type": "string" } },
+
+    "pipeline": {
+      "type": "object",
+      "properties": {
+        "hunter_found":    { "type": "integer" },
+        "skeptic_challenged": { "type": "integer" },
+        "skeptic_promoted":   { "type": "integer" },
+        "referee_confirmed":  { "type": "integer" },
+        "referee_dismissed":  { "type": "integer" },
+        "needs_manual_review": { "type": "integer" }
+      }
+    },
+
+    "confirmed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "category", "file", "lines", "title", "description", "scenario", "fix"],
+        "properties": {
+          "id":          { "type": "string", "pattern": "^H-[0-9]+$" },
+          "severity":    { "type": "string", "enum": ["dupe-exploit", "server-crash", "data-loss", "blocking", "important", "nit", "improvement", "praise"] },
+          "category":    { "type": "string", "enum": ["exploit", "thread-safety", "state-lifecycle", "config", "logic-conflict", "performance", "api-misuse"] },
+          "file":        { "type": "string" },
+          "lines":       { "type": "string", "description": "e.g. '45' or '45-67'" },
+          "title":       { "type": "string" },
+          "description": { "type": "string" },
+          "scenario":    { "type": "string" },
+          "fix":         { "type": "string" },
+          "confidence":  { "type": "integer", "minimum": 0, "maximum": 100 },
+          "fix_eligible": { "type": "boolean" },
+          "related_file": { "type": "string" },
+          "conflict":     { "type": "string" }
+        }
+      }
+    },
+
+    "dismissed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "reason"],
+        "properties": {
+          "id":     { "type": "string" },
+          "title":  { "type": "string" },
+          "reason": { "type": "string" },
+          "dismissed_by": { "type": "string", "enum": ["skeptic", "referee"] }
+        }
+      }
+    },
+
+    "needs_manual_review": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "reason"],
+        "properties": {
+          "id":         { "type": "string" },
+          "title":      { "type": "string" },
+          "reason":     { "type": "string" },
+          "confidence": { "type": "integer" }
+        }
+      }
+    },
+
+    "summary": {
+      "type": "object",
+      "properties": {
+        "total_confirmed": { "type": "integer" },
+        "total_dismissed": { "type": "integer" },
+        "by_severity": {
+          "type": "object",
+          "properties": {
+            "dupe-exploit":  { "type": "integer" },
+            "server-crash":  { "type": "integer" },
+            "data-loss":     { "type": "integer" },
+            "blocking":      { "type": "integer" },
+            "important":     { "type": "integer" },
+            "nit":           { "type": "integer" },
+            "improvement":   { "type": "integer" },
+            "praise":        { "type": "integer" }
+          }
+        },
+        "by_category": {
+          "type": "object",
+          "properties": {
+            "exploit":        { "type": "integer" },
+            "thread-safety":  { "type": "integer" },
+            "state-lifecycle":{ "type": "integer" },
+            "config":         { "type": "integer" },
+            "logic-conflict": { "type": "integer" },
+            "performance":    { "type": "integer" },
+            "api-misuse":     { "type": "integer" }
+          }
+        },
+        "fix_eligible_count": { "type": "integer" },
+        "partial_analysis":   { "type": "boolean" }
+      }
+    }
+  }
+}
